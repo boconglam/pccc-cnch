@@ -132,8 +132,67 @@
       gap: 24px;
       align-items: start;
     }
+    .mobile-menu-toggle {
+      display: none;
+      width: 100%;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      background: var(--card);
+      color: var(--dark);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow-sm);
+      font-size: 0.94rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mobile-menu-toggle .mm-badge {
+      background: var(--primary-soft);
+      color: var(--primary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
     @media (max-width: 900px) {
-      .app-grid { grid-template-columns: 1fr; }
+      .app-grid { grid-template-columns: 1fr; gap: 12px; }
+      .workspace { margin: -24px auto 40px; padding: 0 12px; }
+      .hero { padding: 24px 16px 46px; }
+      .lesson-card { padding: 20px 16px; }
+      .mobile-menu-toggle { display: flex; }
+      .sidebar {
+        position: static;
+        top: auto;
+        padding: 12px;
+        z-index: 1;
+      }
+      .sidebar .sidebar-nav-list {
+        display: none;
+        margin-top: 10px;
+      }
+      .sidebar.open .sidebar-nav-list {
+        display: block;
+      }
+      .sidebar .nav-item {
+        padding: 10px 12px;
+        margin-bottom: 5px;
+      }
+      .sidebar .nav-icon {
+        width: 32px;
+        height: 32px;
+        font-size: 1rem;
+      }
+      .sidebar .progress-widget {
+        margin-top: 10px;
+        padding: 10px 12px;
+      }
+      .quiz-topbar {
+        top: 6px;
+        padding: 10px 14px;
+        font-size: 0.86rem;
+      }
     }
 
     .sidebar {
@@ -868,7 +927,12 @@
 
   <main class="workspace">
     <div class="app-grid">
-      <aside class="sidebar">
+      <aside class="sidebar" id="appSidebar">
+        <button type="button" class="mobile-menu-toggle" onclick="toggleMobileMenu()" aria-expanded="false" id="mobileMenuBtn">
+          <span>☰ Danh sách bài học</span>
+          <span class="mm-badge" id="mobileMenuLabel">Mở menu ▾</span>
+        </button>
+        <div class="sidebar-nav-list">
         <div class="sidebar-title">Lộ trình bài giảng</div>
         <button class="nav-item active" onclick="openPanel('m1', 1, this)">
           <span class="nav-icon">⚡</span>
@@ -907,6 +971,7 @@
             <span id="prog-text">1 / 4 bài</span>
           </div>
           <div class="p-bar"><div class="p-fill" id="prog-fill"></div></div>
+        </div>
         </div>
       </aside>
 
@@ -1361,6 +1426,17 @@
       document.getElementById('prog-fill').style.width = `${(count / 4) * 100}%`;
     }
 
+    function toggleMobileMenu(forceClose) {
+      const sb = document.getElementById('appSidebar');
+      const btn = document.getElementById('mobileMenuBtn');
+      const lbl = document.getElementById('mobileMenuLabel');
+      if (!sb) return;
+      const shouldOpen = forceClose === true ? false : !sb.classList.contains('open');
+      sb.classList.toggle('open', shouldOpen);
+      if (btn) btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+      if (lbl) lbl.textContent = shouldOpen ? 'Thu gọn ▴' : 'Mở menu ▾';
+    }
+
     function openPanel(id, stepIdx, btn) {
       document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -1370,6 +1446,8 @@
         visitedLessons.add(stepIdx);
         updateLessonProgress();
       }
+      // Automatically collapse lesson list on mobile after selecting a lesson or quiz
+      toggleMobileMenu(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
